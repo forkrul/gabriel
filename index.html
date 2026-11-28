@@ -249,18 +249,28 @@
           </div>
         </div>
 
-        <!-- Month Navigation & Horizontal 7-Day Strip -->
-        <div class="px-4 sm:px-6 pt-3 pb-4 border-b border-borderWarm bg-paper">
+        <!-- Month Navigation & Full-Month Calendar Grid -->
+        <div class="px-4 sm:px-6 pt-3.5 pb-4 border-b border-borderWarm bg-paper">
           <div class="flex items-center justify-between mb-3">
-            <span id="monthLabel" class="text-base font-bold text-ink">November / Dezember</span>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="shiftWeek(-7)" class="px-2.5 py-1 rounded-lg border border-borderWarm hover:bg-sand text-xs font-semibold text-ink">← Vorherige</button>
-              <button type="button" onclick="shiftWeek(7)" class="px-2.5 py-1 rounded-lg border border-borderWarm hover:bg-sand text-xs font-semibold text-ink">Nächste →</button>
+            <span id="monthLabel" class="text-base font-bold text-ink">November 2026</span>
+            <div class="flex items-center gap-1.5">
+              <button id="prevMonthBtn" type="button" onclick="shiftMonth(-1)" class="px-2.5 py-1 rounded-lg border border-borderWarm hover:bg-sand disabled:opacity-40 disabled:cursor-not-allowed text-xs font-semibold text-ink transition">← Vorheriger</button>
+              <button id="nextMonthBtn" type="button" onclick="shiftMonth(1)" class="px-2.5 py-1 rounded-lg border border-borderWarm hover:bg-sand text-xs font-semibold text-ink transition">Nächster →</button>
             </div>
           </div>
-          <div id="weekStrip" class="grid grid-cols-7 gap-1 text-center"></div>
-          <div id="dateNotice" class="mt-2.5 text-xs text-inkMuted flex items-center justify-between">
-            <span id="selectedDateFull"></span>
+          <!-- Weekday Column Headers (Swiss Standard: Mo–So) -->
+          <div class="grid grid-cols-7 gap-1 text-center mb-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">Mo.</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">Di.</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">Mi.</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">Do.</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">Fr.</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">Sa.</span>
+            <span class="text-[11px] font-bold uppercase tracking-wide text-inkMuted py-1">So.</span>
+          </div>
+          <div id="monthCalendar" class="grid grid-cols-7 gap-1 text-center"></div>
+          <div id="dateNotice" class="mt-3 pt-2.5 border-t border-borderWarm/60 text-xs text-inkMuted flex flex-wrap items-center justify-between gap-2">
+            <span id="selectedDateFull" class="font-medium text-ink"></span>
             <span id="blockedHint" class="text-terracotta font-medium hidden">Blockierter Tag (Admin-Regel)</span>
           </div>
         </div>
@@ -565,7 +575,8 @@
       selectedAddons: ['photo_update'],
       selectedZoneId: 'ennetmoos',
       visitDays: 1,
-      weekOffsetDays: 0,
+      calendarYear: new Date().getFullYear(),
+      calendarMonth: new Date().getMonth(),
       selectedDateStr: '',
       selectedTime: '',
       hostEmail: safeGetStorage('hg_host_email', DEFAULT_HOST_EMAIL),
@@ -596,12 +607,14 @@
         tomorrow.setDate(tomorrow.getDate() + 1);
       }
       state.selectedDateStr = toISODate(tomorrow);
+      state.calendarYear = tomorrow.getFullYear();
+      state.calendarMonth = tomorrow.getMonth();
 
       document.getElementById('adminHostEmail').value = state.hostEmail;
       document.getElementById('adminAutoMailto').checked = state.autoOpenMailto;
 
       renderStep1();
-      renderWeekStrip();
+      renderMonthCalendar();
       renderTimeSlots();
       updateBottomBar();
       renderAdminPanel();
@@ -821,81 +834,110 @@
     }
 
     // =========================================================================
-    // STEP 2: WEEK STRIP, MULTI-DAY HOLIDAY & TIME SLOTS
+    // STEP 2: FULL-MONTH CALENDAR, MULTI-DAY HOLIDAY & TIME SLOTS
     // =========================================================================
     function changeVisitDays(delta) {
       state.visitDays = Math.max(1, Math.min(21, state.visitDays + delta));
       document.getElementById('visitDaysLabel').textContent =
         state.visitDays === 1 ? '1 Tag' : `${state.visitDays} Tage`;
+      renderMonthCalendar();
       renderTimeSlots();
       updateBottomBar();
     }
 
-    function shiftWeek(days) {
-      state.weekOffsetDays = Math.max(0, state.weekOffsetDays + days);
-      renderWeekStrip();
+    function shiftMonth(delta) {
+      const today = new Date();
+      const target = new Date(state.calendarYear, state.calendarMonth + delta, 1);
+      const minMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      if (target < minMonth) return;
+      state.calendarYear = target.getFullYear();
+      state.calendarMonth = target.getMonth();
+      renderMonthCalendar();
     }
 
-    function renderWeekStrip() {
+    function renderMonthCalendar() {
       const today = new Date();
       today.setHours(0, 0, 0, 0);
+      const todayISO = toISODate(today);
 
-      const baseDate = new Date(today);
-      baseDate.setDate(today.getDate() + state.weekOffsetDays);
+      const year = state.calendarYear;
+      const month = state.calendarMonth;
 
-      const days = [];
-      for (let i = 0; i < 7; i++) {
-        const d = new Date(baseDate);
-        d.setDate(baseDate.getDate() + i);
-        days.push(d);
+      document.getElementById('monthLabel').textContent = `${MONTH_NAMES[month]} ${year}`;
+
+      const prevBtn = document.getElementById('prevMonthBtn');
+      if (prevBtn) {
+        const isCurrentMonth = year === today.getFullYear() && month === today.getMonth();
+        prevBtn.disabled = isCurrentMonth;
       }
 
-      const firstMonth = MONTH_NAMES[days[0].getMonth()];
-      const lastMonth = MONTH_NAMES[days[6].getMonth()];
-      const year = days[6].getFullYear();
-      document.getElementById('monthLabel').textContent =
-        firstMonth === lastMonth ? `${firstMonth} ${year}` : `${firstMonth} / ${lastMonth} ${year}`;
+      const firstOfMonth = new Date(year, month, 1);
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      // Monday = 0 ... Sunday = 6
+      const startOffset = (firstOfMonth.getDay() + 6) % 7;
 
-      const weekStrip = document.getElementById('weekStrip');
-      weekStrip.innerHTML = days.map(d => {
+      const selStart = parseISODate(state.selectedDateStr);
+      const selEnd = new Date(selStart);
+      selEnd.setDate(selStart.getDate() + state.visitDays - 1);
+
+      const cells = [];
+      for (let i = 0; i < startOffset; i++) {
+        cells.push('<div class="h-10" aria-hidden="true"></div>');
+      }
+
+      for (let dayNum = 1; dayNum <= daysInMonth; dayNum++) {
+        const d = new Date(year, month, dayNum);
         const iso = toISODate(d);
         const isPast = d < today;
         const isBlocked = state.blockedWeekdays.includes(d.getDay());
         const isDisabled = isPast || isBlocked;
         const isSelected = iso === state.selectedDateStr;
+        const isInRange = state.visitDays > 1 && d > selStart && d <= selEnd;
+        const isToday = iso === todayISO;
 
-        return `
+        let pillClass = 'text-ink';
+        if (isSelected) {
+          pillClass = 'bg-terracotta text-white shadow-sm';
+        } else if (isInRange) {
+          pillClass = isBlocked
+            ? 'bg-terracotta/10 text-terracotta/70 line-through'
+            : 'bg-terracotta/15 text-terracotta';
+        } else if (isDisabled) {
+          pillClass = isBlocked ? 'text-inkMuted line-through' : 'text-inkMuted';
+        } else if (isToday) {
+          pillClass = 'text-ink ring-1 ring-sage/80 bg-sageLight/50';
+        }
+
+        cells.push(`
           <button type="button"
             ${isDisabled ? 'disabled' : `onclick="selectDate('${iso}')"`}
-            class="flex flex-col items-center py-2 rounded-xl transition ${
-              isDisabled ? 'opacity-45 cursor-not-allowed' : 'hover:bg-cream cursor-pointer'
+            title="${isBlocked ? 'Blockierter Tag' : formatSwissDate(d)}"
+            class="h-10 flex items-center justify-center rounded-xl transition ${
+              isDisabled ? 'opacity-40 cursor-not-allowed' : 'hover:bg-cream cursor-pointer'
             }">
-            <span class="text-xs font-semibold ${isSelected ? 'text-terracotta' : 'text-inkMuted'} mb-1.5">
-              ${WEEKDAY_NAMES[d.getDay()]}
-            </span>
-            <span class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition ${
-              isSelected
-                ? 'bg-terracotta text-white shadow-xs'
-                : isDisabled
-                  ? 'text-inkMuted line-through'
-                  : 'text-ink'
-            }">
-              ${d.getDate()}
+            <span class="w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold transition ${pillClass}">
+              ${dayNum}
             </span>
           </button>
-        `;
-      }).join('');
+        `);
+      }
 
-      const selDateObj = parseISODate(state.selectedDateStr);
-      const isSelBlocked = state.blockedWeekdays.includes(selDateObj.getDay());
-      document.getElementById('selectedDateFull').textContent =
-        `Gewählt: ${formatSwissDate(selDateObj)}${state.visitDays > 1 ? ` (${state.visitDays} Tage)` : ''}`;
+      document.getElementById('monthCalendar').innerHTML = cells.join('');
+
+      const isSelBlocked = state.blockedWeekdays.includes(selStart.getDay());
+      const dateSummary = state.visitDays > 1
+        ? `Gewählt: ${formatSwissDate(selStart)} – ${formatSwissDate(selEnd)} (${state.visitDays} Tage)`
+        : `Gewählt: ${formatSwissDate(selStart)}`;
+      document.getElementById('selectedDateFull').textContent = dateSummary;
       document.getElementById('blockedHint').classList.toggle('hidden', !isSelBlocked);
     }
 
     function selectDate(iso) {
       state.selectedDateStr = iso;
-      renderWeekStrip();
+      const d = parseISODate(iso);
+      state.calendarYear = d.getFullYear();
+      state.calendarMonth = d.getMonth();
+      renderMonthCalendar();
       renderTimeSlots();
     }
 
@@ -983,7 +1025,7 @@
         bottomBar.classList.remove('hidden');
         stepTitle.textContent = 'Datum und Uhrzeit wählen';
         stepSubtitle.textContent = 'Schritt 2 von 3 • Verfügbare Zeitfenster';
-        renderWeekStrip();
+        renderMonthCalendar();
         renderTimeSlots();
       } else if (stepNum === 3) {
         backBtn.classList.remove('hidden');
@@ -1330,7 +1372,7 @@
         state.blockedWeekdays.push(dayIndex);
       }
       renderAdminPanel();
-      renderWeekStrip();
+      renderMonthCalendar();
       showToast('Verfügbarkeitsregel aktualisiert');
     }
 
