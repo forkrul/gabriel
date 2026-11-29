@@ -49,12 +49,16 @@ jobs:
           mkdir -p _site
           cp main-src/index.html _site/
           cp -r main-src/assets _site/
+          for f in availability.json robots.txt sitemap.xml; do
+            [ -f "main-src/$f" ] && cp "main-src/$f" _site/ || true
+          done
           touch _site/.nojekyll
 
           if [ "$EVENT_NAME" = "pull_request" ] && [ "$EVENT_ACTION" != "closed" ]; then
             mkdir -p _site/preview
             cp pr-src/index.html _site/preview/
             cp -r pr-src/assets _site/preview/
+            [ -f "pr-src/availability.json" ] && cp "pr-src/availability.json" _site/preview/ || true
             touch _site/preview/.nojekyll
             python3 -c '
           import os, re
