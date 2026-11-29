@@ -7,7 +7,7 @@ Online-Buchungs- und Terminanfrage-Seite für **Manuela Gabriel** — persönlic
 
 ## Funktionen
 
-- **Mehrsprachig (`DE` / `EN` / `FR` / `IT`):** Schweizer Hochdeutsch (`de-CH`, strikt ohne `ß`), Englisch, Französisch (`fr-CH`) und Italienisch (`it-CH`).
+- **Mehrsprachig (`DE` / `EN` / `IT`):** Schweizer Hochdeutsch (`de-CH`, strikt ohne `ß`), Englisch und Italienisch (`it-CH`).
 - **3 Betreuungskategorien & transparente CHF-Kalkulation:**
   - **Gruppe A (`CHF 38/Std.`):** Leichte Betreuung, Katzen & Kleintiere, Hundespaziergänge, Zimmerpflanzen & Briefkasten.
   - **Gruppe B (`CHF 52/Std.`):** Stallarbeit & Grosstiere (Pferde, Schafe, Ziegen, Kühe).
