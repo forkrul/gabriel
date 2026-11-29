@@ -19,7 +19,7 @@ Project memory and operating guidelines for AI agents and contributors working i
 5. **Verify on the Preview Page FIRST:** Wait for `.github/workflows/pages.yml` to deploy the PR automatically to **`https://huetedienst.github.io/gabriel/preview/`** (production at `https://huetedienst.github.io/gabriel/` remains untouched on `main`). Verify the preview URL and share it with the user before merging.
 6. **Promote to Main only after verification & approval:** Merge the Pull Request into `main` (and delete the feature branch):
    ```bash
-   gh pr merge <pr-number> --squash --delete-branch
+   gh pr merge <pr-number> --merge --delete-branch
    ```
 7. After merging to `main`, verify that the `Deploy GitHub Pages (Production & PR Preview)` workflow completes cleanly and that the live production URL serves the change.
 8. Sync local `main` back (`git checkout main && git pull --ff-only`).
@@ -32,14 +32,14 @@ Project memory and operating guidelines for AI agents and contributors working i
 - **Live Production URL:** https://huetedienst.github.io/gabriel/ (deployed from `main`)
 - **PR Preview URL:** https://huetedienst.github.io/gabriel/preview/ (automatically built for every open PR before merging to production)
 - **Hosting:** GitHub Pages via GitHub Actions (`.github/workflows/pages.yml`, HTTPS enforced, `.nojekyll` enabled).
-- **Tech Stack:** Single-file static HTML + Tailwind CSS (via CDN) + Google Fonts (`Fraunces` display, `Plus Jakarta Sans` body) + vanilla JavaScript. No build pipeline or package manager is required.
+- **Tech Stack:** Single-file static HTML + Tailwind CSS (via CDN) + Google Fonts (`Vollkorn` display, `Source Sans 3` tabular UI/body) + vanilla JavaScript. No build pipeline or package manager is required.
 
 ## Repository Structure
 
 ```text
 .
 ├── AGENTS.md                   # Project memory & agent guidelines (this file)
-├── index.html                  # Complete 4-step multilingual booking UI, calendar, .ics export & Host Admin modal
+├── index.html                  # Complete 4-step multilingual booking UI, Swiss Buchungsblatt, calendar, .ics export & Host Admin modal
 ├── .nojekyll                   # Bypasses Jekyll processing on GitHub Pages
 ├── .github/workflows/pages.yml # Production (main) & PR Preview (/preview/) GitHub Pages workflow
 ├── readme.md                   # Repository README
@@ -66,18 +66,19 @@ Project memory and operating guidelines for AI agents and contributors working i
 - Dates use Swiss format (`DD.MM.YYYY`) and the calendar follows Swiss week order (**Monday–Sunday**).
 
 ### Visual Design System
-Defined in `tailwind.config` inside `index.html`:
-- Surfaces: `cream` (`#F7F5EE`), `paper` (`#FDFCF8`), `sand` (`#EDE7DA`), `borderWarm` (`#D8CEBE`)
-- Typography: `ink` (`#3B3224`), `inkMuted` (`#6D614F`), `font-display` (`Fraunces`), `font-sans` (`Plus Jakarta Sans`)
-- Accents: `terracotta` (`#E85A3C`) / `terracottaDark` (`#C9462A`), `sage` (`#6B7C59`) / `sageLight` (`#E7ECE1`), `ochre` (`#C89B54`)
+Defined in `tailwind.config` inside `index.html` (*Swiss Alpine Buchungsblatt*):
+- Surfaces: `ground` (`#F2F3ED`), `sheet` (`#FAF9F5`), `tint` (`#E8EDE2`), `stoneRule` (`#CFD6C8`)
+- Typography: `timber` (`#231E18`), `slateMoss` (`#4D564B`), `font-display` (`Vollkorn`), `font-sans` (`Source Sans 3` with `.tabular` `tabular-nums`)
+- Accents: committed `pine` (`#1E3729`) / `pineHover` (`#15281D`) / `pineSoft` (`#E2ECE3`), secondary `russet` (`#B44C2E`) / `ochre` (`#B88736`)
+- Layout: Asymmetric two-column desktop workspace (`lg:grid-cols-[minmax(0,1fr)_340px]`) pairing the interactive 3-step booking sheet with the sticky deep-pine *Buchungsblatt* live itemized summary; mobile sticky bottom bar with expandable breakdown drawer.
 - Never use browser `alert()` / `confirm()` dialogs; use `showToast(msg)` instead.
 
 ### Booking Flow Architecture (`index.html`)
 - **Step 1 (`#step1`):** Service selection (`SERVICES`: Gruppe A, Gruppe B, Übernachtung), daily hours selector (`renderHoursSelector`), optional add-ons (`ADDONS`), and travel-time zone (`ZONES`: Sarnen ab 17:15 Uhr, Ennetmoos/Stans ab 17:45 Uhr).
 - **Step 2 (`#step2`):** Multi-day *Ferienzeitraum* selector (`changeVisitDays`), full-month Swiss calendar grid (`renderMonthCalendar`, `shiftMonth`) with past-date/blocked-weekday rules and multi-day range highlighting, plus zone/weekend-aware time slots (`getAvailableSlotsForDate`, `renderTimeSlots`).
 - **Step 3 (`#step3`):** Client, pet, house, key-handover, care notes, and Swiss nDSG privacy consent form (`#bookingForm`).
-- **Step 4 (`#step4`):** Booking confirmation summary, prefilled `mailto:` inquiry (`buildMailtoURL`), `.ics` calendar file download (`downloadICS`), Google Calendar link (`buildGoogleCalendarURL`), clipboard copy (`copyBookingSummary`), and Google Form fallback link.
-- **Host Admin Modal (`#hostModal`):** Triggered via `Kalender-Admin`. Manages host email (`localStorage` key `hg_host_email`, fallback `DEFAULT_HOST_EMAIL`), auto-`mailto` toggle (`hg_auto_mailto`), weekly blocked weekdays (`blockedWeekdays`, default Monday `[1]`), local request queue, and Google Apps Script sync snippet.
+- **Step 4 (`#step4`):** Booking confirmation summary, simultaneous Google Form connector (`triggerGoogleFormConnector` posting `keepalive: true` `no-cors` `formResponse` + `sendBeacon` fallback to `1FAIpQLSe3FUH_Dpl1s_rvXuQ3L5jr0Exo5qgFSN7F0Tmd9UydsKzi1g` as soon as `mailto:` triggers via `submitBooking()` or `handleMailtoOpen()`), prefilled `mailto:` inquiry (`buildMailtoURL`), `.ics` calendar file download (`downloadICS`), Google Calendar link (`buildGoogleCalendarURL`), clipboard copy (`copyBookingSummary`), and prefilled `viewform?usp=pp_url` fallback link (`buildPrefilledGoogleFormURL`).
+- **Host Admin Modal (`#hostModal`):** Triggered via `Kalender-Admin`. Manages host email (`localStorage` key `hg_host_email`, fallback `DEFAULT_HOST_EMAIL`), auto-`mailto` + Google Form connector toggle (`hg_auto_mailto`), weekly blocked weekdays (`blockedWeekdays`, default Monday `[1]`), local request queue, and Google Apps Script sync snippet matched to the live Form columns.
 
 ### GitHub Pages Path Rules
 - Because the site is served under the `/gabriel/` subpath (`https://huetedienst.github.io/gabriel/`), always use **relative paths** for local assets (e.g., `assets/logo.png`, never `/assets/logo.png`).
