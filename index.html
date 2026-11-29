@@ -99,8 +99,23 @@
       }
     }
 
+    .info-popover {
+      animation: popoverReveal 0.18s ease-out;
+    }
+    @keyframes popoverReveal {
+      from {
+        opacity: 0;
+        transform: translateY(4px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .step-panel {
+      .step-panel,
+      .info-popover {
         animation: none;
       }
       * {
@@ -469,6 +484,30 @@
     </button>
   </div>
 
+  <!-- 3-SECOND HOVER PLAIN-LANGUAGE INFO POPUP -->
+  <div
+    id="optionInfoPopup"
+    role="dialog"
+    aria-modal="false"
+    aria-labelledby="optionInfoTitle"
+    class="info-popover fixed z-50 hidden w-[min(22rem,calc(100vw-2rem))] rounded-2xl bg-paper border border-borderWarm shadow-[0_12px_32px_rgba(59,50,36,0.14)] p-4 text-left"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-sage flex-shrink-0" aria-hidden="true"></span>
+        <span id="optionInfoLabel" class="text-xs font-semibold text-sage">Gut zu wissen</span>
+      </div>
+      <button
+        type="button"
+        onclick="hideOptionInfoPopup()"
+        class="-mt-1 -mr-1 p-1 rounded-full text-inkMuted hover:text-ink hover:bg-sand transition text-xs leading-none"
+        aria-label="Close"
+      >✕</button>
+    </div>
+    <h4 id="optionInfoTitle" class="mt-1.5 text-sm font-bold text-ink leading-snug"></h4>
+    <p id="optionInfoBody" class="mt-1.5 text-xs sm:text-[13px] text-inkMuted leading-relaxed"></p>
+  </div>
+
   <!-- TOAST MESSAGE BOX -->
   <div id="toastBox" role="status" aria-live="polite" class="fixed top-4 right-4 z-50 hidden max-w-xs bg-ink text-cream px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-medium transition-opacity"></div>
 
@@ -708,6 +747,18 @@
           notes: 'Hinweise',
           icsNote: 'Hinweis: Den Kalendereintrag (.ics) habe ich auf der Buchungsseite heruntergeladen und füge ihn bei Bedarf direkt als Anhang bei.',
           closing: 'Freundliche Grüsse'
+        },
+        moreInfoLabel: 'Gut zu wissen',
+        optionInfo: {
+          group_a: 'Ideal für Katzen, Kleintiere, Hunde und das Zuhause. Ich füttere Ihre Tiere, reinige das Katzenkistchen, gehe mit dem Hund spazieren, giesse Zimmer- oder Balkonpflanzen und leere den Briefkasten. Wählen Sie diese Option für alle leichteren Alltags- und Ferienaufgaben ohne schwere Stallarbeit.',
+          group_b: 'Für Höfe, Ställe und Grosstiere wie Pferde, Schafe, Ziegen oder Kühe. Dazu gehören körperlich anspruchsvollere Arbeiten wie Ausmisten, Einstreuen, Heu und Wasser auffüllen sowie das Füttern und Kontrollieren der Tiere auf der Weide oder im Stall.',
+          overnight: 'Ich übernachte direkt bei Ihnen zu Hause (ca. 19:00 bis 07:00 Uhr), damit Ihr Hund in seiner gewohnten Umgebung bleibt und nachts nicht allein ist. Eine entspannte Abendrunde, die Morgenrunde sowie Füttern sind in der Pauschale bereits inbegriffen.',
+          plants_extra: 'Wählen Sie dies, wenn neben normalen Zimmerpflanzen auch ein grösserer Garten, Hochbeete oder ein Gewächshaus gegossen werden sollen. So plane ich genügend Zeit für das sorgfältige Wässern ein.',
+          meds: 'Für Tiere, die nach genauem Plan Tabletten, Tropfen, Salben oder Spezialfutter benötigen. Wir besprechen die genaue Dosierung vorab in Ruhe, damit alles zuverlässig klappt.',
+          extra_walk: 'Eine zusätzliche Spazierrunde am Morgen oder Abend — ideal für bewegungsfreudige Hunde oder wenn Sie einen ganzen Tag unterwegs sind und Ihr Hund zweimal raus sollte.',
+          photo_update: 'Kostenlos inklusive: Auf Wunsch schicke ich Ihnen nach jedem Besuch ein kurzes Update und ein Foto per WhatsApp, damit Sie unterwegs beruhigt sehen, dass es allen gut geht.',
+          sarnen: 'Für Einsätze direkt in Sarnen und der näheren Umgebung. Unter der Woche kann ich direkt nach Arbeitsschluss ab 17:15 Uhr bei Ihnen sein — es fällt keine Anfahrtspauschale an.',
+          ennetmoos: 'Für Einsätze in Ennetmoos, Stans und Umgebung. Wegen rund 30 Minuten Fahrzeit ab Sarnen starten Einsätze unter der Woche ab 17:45 Uhr (Anfahrtspauschale CHF 8 pro Tag). Am Wochenende sind alle Zeiten ab 08:30 Uhr möglich.'
         }
       },
 
@@ -895,6 +946,18 @@
           notes: 'Notes',
           icsNote: 'Note: I have downloaded the calendar entry (.ics) from the booking page and can attach it directly if needed.',
           closing: 'Kind regards'
+        },
+        moreInfoLabel: 'Good to know',
+        optionInfo: {
+          group_a: 'Best for cats, small pets, dogs, and everyday home care. I feed your animals, clean litter boxes, walk your dog, water indoor or balcony plants, and collect the mail. Pick this option for light daily care without heavy barn or stable work.',
+          group_b: 'Made for farms, stables, and large animals like horses, sheep, goats, or cattle. This covers hands-on physical tasks such as mucking out stalls, fresh bedding, hay and water refills, plus feeding and checking on animals in the barn or pasture.',
+          overnight: 'I stay overnight right in your home (roughly 19:00 to 07:00) so your dog can sleep in their familiar place and never feel alone. A calm evening walk, morning walk, and feeding are already included in the flat nightly rate.',
+          plants_extra: 'Pick this if you have a larger outdoor garden, raised beds, or a greenhouse in addition to normal houseplants. It lets me schedule enough extra time to water everything thoroughly.',
+          meds: 'For pets that need pills, drops, ointments, or a special medical diet on a set schedule. We go through the exact instructions together beforehand so every dose is given safely.',
+          extra_walk: 'An extra walk in the morning or evening — great for energetic dogs or full days away when your dog needs a second outing.',
+          photo_update: 'Included at no extra cost: if checked, I send you a quick WhatsApp message and photo after each visit so you can relax knowing everyone is happy at home.',
+          sarnen: 'For visits in Sarnen and the immediate area. On weekdays I can arrive right after work starting at 17:15, with no extra travel fee.',
+          ennetmoos: 'For visits in Ennetmoos, Stans, and nearby villages. Because of the ~30-minute drive from Sarnen, weekday slots start at 17:45 (CHF 8/day travel fee). On weekends, daytime slots start from 08:30.'
         }
       },
 
@@ -1082,6 +1145,18 @@
           notes: 'Remarques',
           icsNote: 'Remarque : j’ai téléchargé le fichier calendrier (.ics) sur la page de réservation et peux le joindre si besoin.',
           closing: 'Meilleures salutations'
+        },
+        moreInfoLabel: 'Bon à savoir',
+        optionInfo: {
+          group_a: 'Idéal pour les chats, petits animaux, chiens et la maison. Je nourris vos animaux, nettoie la litière, promène votre chien, arrose les plantes d’intérieur ou de balcon et relève le courrier. Choisissez cette option pour les soins quotidiens légers, sans travaux d’écurie.',
+          group_b: 'Conçu pour les fermes, écuries et grands animaux comme les chevaux, moutons, chèvres ou vaches. Cela comprend les tâches physiques comme curer les boxes, remettre de la litière, donner le foin et l’eau, ainsi que nourrir et surveiller les animaux.',
+          overnight: 'Je passe la nuit directement chez vous (env. 19h00 à 07h00) afin que votre chien reste dans son environnement familier et ne soit jamais seul. La promenade du soir, celle du matin et les repas sont déjà compris dans le forfait.',
+          plants_extra: 'Choisissez cette option si, en plus des plantes d’intérieur, un grand jardin, des bacs potagers ou une serre doivent être arrosés. Cela me permet de prévoir le temps nécessaire.',
+          meds: 'Pour les animaux qui ont besoin de comprimés, gouttes, pommades ou d’un régime spécifique selon un horaire précis. Nous passons en revue le dosage exact à l’avance.',
+          extra_walk: 'Une promenade supplémentaire le matin ou le soir — idéale pour les chiens très actifs ou lors d’une journée complète d’absence.',
+          photo_update: 'Inclus gratuitement : si cette option est cochée, je vous envoie un petit message et une photo par WhatsApp après chaque visite pour vous rassurer.',
+          sarnen: 'Pour les visites à Sarnen et dans les environs immédiats. En semaine, je peux intervenir dès 17h15 juste après le travail, sans frais de déplacement.',
+          ennetmoos: 'Pour les visites à Ennetmoos, Stans et alentours. En raison des ~30 minutes de trajet depuis Sarnen, les créneaux en semaine commencent à 17h45 (forfait déplacement CHF 8/jour). Le week-end, les visites sont possibles dès 08h30.'
         }
       },
 
@@ -1269,6 +1344,18 @@
           notes: 'Note',
           icsNote: 'Nota: ho scaricato il file calendario (.ics) dalla pagina di prenotazione e posso allegarlo se necessario.',
           closing: 'Cordiali saluti'
+        },
+        moreInfoLabel: 'Buono a sapersi',
+        optionInfo: {
+          group_a: 'Ideale per gatti, piccoli animali, cani e la cura della casa. Do da mangiare agli animali, pulisco la lettiera, porto a spasso il cane, annaffio le piante e ritiro la posta. Scegli questa opzione per le cure quotidiane leggere, senza lavori di stalla.',
+          group_b: 'Pensato per fattorie, stalle e grandi animali come cavalli, pecore, capre o mucche. Include lavori fisici come pulire i box, cambiare la lettiera, rifornire fieno e acqua, oltre a nutrire e controllare gli animali in stalla o al pascolo.',
+          overnight: 'Resto a dormire direttamente a casa tua (ca. 19:00 – 07:00) affinché il tuo cane resti nel suo ambiente abituale e non sia mai solo. La passeggiata serale, quella mattutina e i pasti sono già inclusi nel forfait.',
+          plants_extra: 'Scegli questa opzione se, oltre alle piante da interno, bisogna annaffiare un grande giardino, aiuole o una serra. Così posso prevedere il tempo necessario.',
+          meds: 'Per animali che necessitano di compresse, gocce, pomate o diete speciali a orari precisi. Concordiamo insieme le dosi esatte in anticipo per la massima sicurezza.',
+          extra_walk: 'Una passeggiata in più al mattino o alla sera — ideale per cani pieni di energia o quando stai via tutto il giorno.',
+          photo_update: 'Incluso gratuitamente: se selezionato, ti invio un breve messaggio con una foto su WhatsApp dopo ogni visita, così sai sempre che a casa va tutto bene.',
+          sarnen: 'Per interventi a Sarnen e nelle immediate vicinanze. Nei giorni feriali posso arrivare subito dopo il lavoro dalle 17:15, senza spese di trasferta.',
+          ennetmoos: 'Per interventi a Ennetmoos, Stans e dintorni. Per via dei circa 30 minuti di tragitto da Sarnen, nei giorni feriali le fasce iniziano dalle 17:45 (trasferta CHF 8/giorno). Nel fine settimana gli orari partono dalle 08:30.'
         }
       }
     };
@@ -1417,18 +1504,169 @@
       btn.classList.toggle('opacity-50', !shouldOpen);
     }
 
+    const HOVER_INFO_DELAY_MS = 3000;
+    const hoverInfoState = {
+      openTimer: null,
+      hideTimer: null,
+      activeKey: null,
+      anchorEl: null,
+      popupListenersBound: false
+    };
+
+    function getOptionInfoTitle(key) {
+      if (SERVICES.some(s => s.id === key)) {
+        const sCopy = getServiceText(key);
+        return `${sCopy.badge} — ${sCopy.name}`;
+      }
+      if (ADDONS.some(a => a.id === key)) {
+        return getAddonName(key);
+      }
+      if (ZONES.some(z => z.id === key)) {
+        return getZoneText(key).name;
+      }
+      return '';
+    }
+
+    function getOptionInfoBody(key) {
+      return (dict().optionInfo && dict().optionInfo[key]) || (I18N.de.optionInfo && I18N.de.optionInfo[key]) || '';
+    }
+
+    function clearHoverTimers() {
+      if (hoverInfoState.openTimer) {
+        clearTimeout(hoverInfoState.openTimer);
+        hoverInfoState.openTimer = null;
+      }
+      if (hoverInfoState.hideTimer) {
+        clearTimeout(hoverInfoState.hideTimer);
+        hoverInfoState.hideTimer = null;
+      }
+    }
+
+    function positionOptionInfoPopup(popup, anchorEl) {
+      if (!popup || !anchorEl) return;
+      const rect = anchorEl.getBoundingClientRect();
+      const popRect = popup.getBoundingClientRect();
+      const margin = 12;
+      const gap = 10;
+
+      let left = rect.left + (rect.width - popRect.width) / 2;
+      left = Math.max(margin, Math.min(left, window.innerWidth - popRect.width - margin));
+
+      const bottomReserve = state.step === 4 ? margin : 92;
+      let top = rect.top - popRect.height - gap;
+      if (top < margin) {
+        top = rect.bottom + gap;
+      }
+      if (top + popRect.height > window.innerHeight - bottomReserve) {
+        top = Math.max(margin, window.innerHeight - bottomReserve - popRect.height);
+      }
+
+      popup.style.left = `${Math.round(left)}px`;
+      popup.style.top = `${Math.round(top)}px`;
+    }
+
+    function showOptionInfoPopup(key, anchorEl) {
+      const popup = document.getElementById('optionInfoPopup');
+      const body = getOptionInfoBody(key);
+      if (!popup || !body || !anchorEl) return;
+
+      document.getElementById('optionInfoLabel').textContent = t('moreInfoLabel');
+      document.getElementById('optionInfoTitle').textContent = getOptionInfoTitle(key);
+      document.getElementById('optionInfoBody').textContent = body;
+
+      hoverInfoState.activeKey = key;
+      hoverInfoState.anchorEl = anchorEl;
+
+      popup.classList.remove('hidden');
+      positionOptionInfoPopup(popup, anchorEl);
+    }
+
+    function hideOptionInfoPopup() {
+      clearHoverTimers();
+      hoverInfoState.activeKey = null;
+      hoverInfoState.anchorEl = null;
+      const popup = document.getElementById('optionInfoPopup');
+      if (popup) popup.classList.add('hidden');
+    }
+
+    function scheduleHideOptionInfoPopup() {
+      if (hoverInfoState.hideTimer) clearTimeout(hoverInfoState.hideTimer);
+      hoverInfoState.hideTimer = setTimeout(() => {
+        hideOptionInfoPopup();
+      }, 240);
+    }
+
+    function bindOptionHoverListeners() {
+      const popup = document.getElementById('optionInfoPopup');
+      if (popup && !hoverInfoState.popupListenersBound) {
+        hoverInfoState.popupListenersBound = true;
+        popup.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'touch') return;
+          if (hoverInfoState.hideTimer) {
+            clearTimeout(hoverInfoState.hideTimer);
+            hoverInfoState.hideTimer = null;
+          }
+        });
+        popup.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'touch') return;
+          scheduleHideOptionInfoPopup();
+        });
+      }
+
+      document.querySelectorAll('#step1 [data-info-key]').forEach(el => {
+        const key = el.getAttribute('data-info-key');
+        el.addEventListener('pointerenter', (e) => {
+          if (e.pointerType === 'touch') return;
+          if (hoverInfoState.hideTimer) {
+            clearTimeout(hoverInfoState.hideTimer);
+            hoverInfoState.hideTimer = null;
+          }
+          if (hoverInfoState.activeKey === key) return;
+          if (hoverInfoState.openTimer) clearTimeout(hoverInfoState.openTimer);
+          hoverInfoState.openTimer = setTimeout(() => {
+            hoverInfoState.openTimer = null;
+            if (state.step === 1 && el.isConnected) {
+              showOptionInfoPopup(key, el);
+            }
+          }, HOVER_INFO_DELAY_MS);
+        });
+
+        el.addEventListener('pointerleave', (e) => {
+          if (e.pointerType === 'touch') return;
+          if (hoverInfoState.openTimer) {
+            clearTimeout(hoverInfoState.openTimer);
+            hoverInfoState.openTimer = null;
+          }
+          if (hoverInfoState.activeKey === key) {
+            scheduleHideOptionInfoPopup();
+          }
+        });
+      });
+    }
+
     document.addEventListener('click', (e) => {
       const widget = document.getElementById('langWidget');
       if (widget && !widget.contains(e.target)) {
         toggleLangPopup(false);
+      }
+      const infoPopup = document.getElementById('optionInfoPopup');
+      if (infoPopup && !infoPopup.classList.contains('hidden') && !infoPopup.contains(e.target)) {
+        hideOptionInfoPopup();
       }
     });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         toggleLangPopup(false);
+        hideOptionInfoPopup();
       }
     });
+
+    window.addEventListener('scroll', () => {
+      if (hoverInfoState.activeKey) {
+        hideOptionInfoPopup();
+      }
+    }, { passive: true });
 
     function setLanguage(lang) {
       if (!I18N[lang]) return;
@@ -1451,6 +1689,10 @@
         const code = state.lang.toUpperCase();
         toggleBtn.setAttribute('aria-label', `Language (${code})`);
         toggleBtn.setAttribute('title', `Sprache / Language (${code})`);
+      }
+
+      if (hoverInfoState.activeKey && hoverInfoState.anchorEl) {
+        showOptionInfoPopup(hoverInfoState.activeKey, hoverInfoState.anchorEl);
       }
 
       // Update language popup options
@@ -1592,7 +1834,7 @@
           : t('unitPerHour');
 
         return `
-          <button type="button" onclick="selectService('${s.id}')" aria-pressed="${active}" class="w-full px-4 sm:px-6 py-4 flex items-center justify-between gap-3.5 text-left transition ${active ? 'bg-cream' : 'hover:bg-cream/50'}">
+          <button type="button" data-info-key="${s.id}" onclick="selectService('${s.id}')" aria-pressed="${active}" class="w-full px-4 sm:px-6 py-4 flex items-center justify-between gap-3.5 text-left transition ${active ? 'bg-cream' : 'hover:bg-cream/50'}">
             <div class="flex items-center gap-3.5 sm:gap-4 min-w-0">
               <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-paper border ${active ? 'border-terracotta/70' : 'border-borderWarm/80'} overflow-hidden flex items-center justify-center flex-shrink-0 p-1">
                 <img
@@ -1624,7 +1866,7 @@
       addonList.innerHTML = ADDONS.map(a => {
         const active = state.selectedAddons.includes(a.id);
         return `
-          <button type="button" onclick="toggleAddon('${a.id}')" aria-pressed="${active}" class="p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition ${
+          <button type="button" data-info-key="${a.id}" onclick="toggleAddon('${a.id}')" aria-pressed="${active}" class="p-3 rounded-xl border text-left flex items-center justify-between gap-2 transition ${
             active ? 'bg-paper border-terracotta shadow-sm' : 'bg-paper/80 border-borderWarm hover:bg-paper'
           }">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -1643,7 +1885,7 @@
         const active = state.selectedZoneId === z.id;
         const zCopy = getZoneText(z.id);
         return `
-          <button type="button" onclick="selectZone('${z.id}')" aria-pressed="${active}" class="p-3.5 rounded-xl border text-left transition ${
+          <button type="button" data-info-key="${z.id}" onclick="selectZone('${z.id}')" aria-pressed="${active}" class="p-3.5 rounded-xl border text-left transition ${
             active ? 'bg-cream border-terracotta shadow-sm' : 'bg-paper border-borderWarm hover:bg-cream/50'
           }">
             <div class="flex items-center justify-between gap-2">
@@ -1654,6 +1896,8 @@
           </button>
         `;
       }).join('');
+
+      bindOptionHoverListeners();
     }
 
     function renderHoursSelector() {
@@ -1709,6 +1953,7 @@
     }
 
     function selectService(id) {
+      hideOptionInfoPopup();
       state.selectedServiceId = id;
       const service = getSelectedService();
       state.hoursPerDay = service.defaultHours;
@@ -1718,6 +1963,7 @@
     }
 
     function toggleAddon(id) {
+      hideOptionInfoPopup();
       if (state.selectedAddons.includes(id)) {
         state.selectedAddons = state.selectedAddons.filter(item => item !== id);
       } else {
@@ -1728,6 +1974,7 @@
     }
 
     function selectZone(id) {
+      hideOptionInfoPopup();
       state.selectedZoneId = id;
       renderStep1();
       renderTimeSlots();
@@ -1938,6 +2185,7 @@
     }
 
     function goToStep(stepNum) {
+      hideOptionInfoPopup();
       state.step = stepNum;
       [1, 2, 3, 4].forEach(n => {
         const el = document.getElementById(`step${n}`);
